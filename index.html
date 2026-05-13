@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Jump Game With Sound</title>
+
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial;
+      background: #87ceeb;
+    }
+
+    #game {
+      width: 500px;
+      height: 200px;
+      border: 2px solid black;
+      margin: auto;
+      position: relative;
+      overflow: hidden;
+      background: white;
+    }
+
+    #player {
+      width: 50px;
+      height: 50px;
+      background: red;
+      border-radius: 50%;
+      position: absolute;
+      bottom: 0;
+      left: 50px;
+    }
+
+    #obstacle {
+      width: 30px;
+      height: 40px;
+      background: black;
+      position: absolute;
+      bottom: 0;
+      right: -30px;
+    }
+
+    #info {
+      margin: 10px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🏃 Jump Game With Sound</h2>
+<div id="info">Score: 0</div>
+
+<div id="game">
+  <div id="player"></div>
+  <div id="obstacle"></div>
+</div>
+
+<!-- 🎵 SAFE BACKGROUND MUSIC -->
+<audio id="bgmusic" loop autoplay>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let player = document.getElementById("player");
+let obstacle = document.getElementById("obstacle");
+let info = document.getElementById("info");
+
+let jumping = false;
+let score = 0;
+let speed = 5;
+
+/* 🔊 JUMP SOUND */
+function jumpSound(){
+  let ctx = new (window.AudioContext || window.webkitAudioContext)();
+  let osc = ctx.createOscillator();
+  let gain = ctx.createGain();
+
+  osc.type = "square";
+  osc.frequency.value = 700;
+
+  gain.gain.value = 0.1;
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start();
+  osc.stop(ctx.currentTime + 0.12);
+}
+
+/* 🦘 JUMP */
+document.addEventListener("keydown", function(e){
+  if(e.code === "Space"){
+    e.preventDefault();
+    jump();
+    jumpSound();
+  }
+});
+
+function jump(){
+  if(jumping) return;
+  jumping = true;
+
+  let h = 0;
+
+  let up = setInterval(()=>{
+    if(h >= 120){
+      clearInterval(up);
+
+      let down = setInterval(()=>{
+        if(h <= 0){
+          clearInterval(down);
+          jumping = false;
+        }
+        h -= 6;
+        player.style.bottom = h + "px";
+      },15);
+    }
+
+    h += 6;
+    player.style.bottom = h + "px";
+  },15);
+}
+
+/* 🚀 GAME LOOP */
+function game(){
+  let pos = 500;
+
+  setInterval(()=>{
+    pos -= speed;
+    obstacle.style.right = (500 - pos) + "px";
+
+    // 💀 collision
+    if(pos < 90 && pos > 40 && !jumping){
+      alert("💀 Game Over! Score: " + score);
+      location.reload();
+    }
+
+    // reset
+    if(pos < -30){
+      pos = 500;
+      score++;
+      info.innerText = "Score: " + score;
+
+      if(speed < 12) speed++;
+    }
+  },20);
+}
+
+game();
+</script>
+
+</body>
+</html>
